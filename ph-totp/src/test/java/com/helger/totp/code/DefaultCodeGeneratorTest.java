@@ -65,7 +65,7 @@ public final class DefaultCodeGeneratorTest
       new DefaultCodeGenerator (null, 6);
       fail ();
     }
-    catch (final IllegalArgumentException ex)
+    catch (final NullPointerException ex)
     {}
   }
 
@@ -89,6 +89,31 @@ public final class DefaultCodeGeneratorTest
     {
       // Empty Base32 input → empty key → SecretKeySpec rejects empty key
       aGen.generate ("", 1567631536L);
+      fail ();
+    }
+    catch (final CodeGenerationException ex)
+    {
+      assertNotNull (ex.getCause ());
+    }
+  }
+
+  @Test
+  public void testNormalisedSecretGivesSameCode () throws CodeGenerationException
+  {
+    final DefaultCodeGenerator aGen = new DefaultCodeGenerator ();
+    final String sExpected = aGen.generate ("W3C5B3WKR4AUKFVWYU2WNMYB756OAKWY", 52254384L);
+    assertEquals (sExpected, aGen.generate ("w3c5 b3wk r4au kfvw yu2w nmyb 756o akwy", 52254384L));
+    assertEquals (sExpected, aGen.generate ("W3C5B3WKR4AUKFVWYU2WNMYB756OAKWY====", 52254384L));
+  }
+
+  @Test
+  public void testInvalidCharacterThrowsCodeGenerationException ()
+  {
+    final DefaultCodeGenerator aGen = new DefaultCodeGenerator ();
+    try
+    {
+      // Before 2.2.0 the "!" was silently dropped, resulting in a different key
+      aGen.generate ("W3C5B3WKR4AUKFVWYU2WNMYB756OAKW!", 52254384L);
       fail ();
     }
     catch (final CodeGenerationException ex)

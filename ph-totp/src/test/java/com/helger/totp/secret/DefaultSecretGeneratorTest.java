@@ -18,10 +18,13 @@
  */
 package com.helger.totp.secret;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
+import org.apache.commons.codec.binary.Base32;
 import org.junit.Test;
 
 /**
@@ -57,5 +60,42 @@ public final class DefaultSecretGeneratorTest
     assertTrue (sSecret, sSecret.matches ("^[A-Z2-7]+=*$"));
     // length must be a multiple of 8
     assertEquals (0, sSecret.length () % 8);
+  }
+
+  /**
+   * Every secret this generator can create must be decodable by the current and by the previous
+   * (Commons Codec based) decoder, to exactly the number of random bytes that were encoded.
+   */
+  @Test
+  public void testAllGeneratedSecretsAreDecodable ()
+  {
+    final Base32 aCommons = new Base32 ();
+    for (int nCharCount = 2; nCharCount <= 130; ++nCharCount)
+    {
+      final DefaultSecretGenerator aGen = new DefaultSecretGenerator (nCharCount);
+      for (int nRun = 0; nRun < 20; ++nRun)
+      {
+        final String sSecret = aGen.generate ();
+        assertTrue (sSecret, sSecret.matches ("^[A-Z2-7]+=*$"));
+        final byte [] aDecoded = SecretBase32Helper.getDecoded (sSecret);
+        assertEquals (sSecret, (nCharCount * 5) / 8, aDecoded.length);
+        assertArrayEquals (sSecret, aCommons.decode (sSecret), aDecoded);
+      }
+    }
+  }
+
+  @Test
+  public void testTooFewCharacters ()
+  {
+    for (final int nCharCount : new int [] { -1, 0, 1 })
+      try
+      {
+        new DefaultSecretGenerator (nCharCount);
+        fail ();
+      }
+      catch (final IllegalArgumentException ex)
+      {
+        // expected
+      }
   }
 }

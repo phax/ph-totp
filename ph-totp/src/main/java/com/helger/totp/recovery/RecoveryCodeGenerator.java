@@ -25,6 +25,8 @@ import java.util.Random;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 
+import com.helger.base.enforce.ValueEnforcer;
+
 /**
  * Generates MFA recovery codes.
  * <p>
@@ -59,8 +61,7 @@ public class RecoveryCodeGenerator
   @NonNull
   public String [] generateCodes (final int nAmount)
   {
-    if (nAmount < 1)
-      throw new IllegalArgumentException ("Amount must be at least 1.");
+    ValueEnforcer.isGT0 (nAmount, "Amount");
 
     final String [] aCodes = new String [nAmount];
     Arrays.setAll (aCodes, i -> _generateCode ());

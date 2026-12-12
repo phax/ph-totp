@@ -27,6 +27,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.helger.totp.CTotp;
 import com.helger.totp.code.EHashingAlgorithm;
+import com.helger.totp.secret.SecretBase32Helper;
 
 /**
  * Immutable description of a TOTP enrollment, rendered as the <code>otpauth://totp/</code> URI per
@@ -103,7 +104,8 @@ public class QrData
   }
 
   /**
-   * @return The <code>otpauth://</code> URI representing this enrollment.
+   * @return The <code>otpauth://</code> URI representing this enrollment. The secret is contained in
+   *         upper case, without whitespace and without Base32 padding (since 2.2.0).
    */
   @NonNull
   public String getUri ()
@@ -114,7 +116,7 @@ public class QrData
            _uriEncode (m_sLabel) +
            "?" +
            "secret=" +
-           _uriEncode (m_sSecret) +
+           _uriEncode (m_sSecret == null ? null : SecretBase32Helper.getNormalisedWithoutPadding (m_sSecret)) +
            "&issuer=" +
            _uriEncode (m_sIssuer) +
            "&algorithm=" +

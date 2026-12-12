@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `ph-totp` — a Java 17+ TOTP library (RFC 6238) split into two modules:
 
+The library version is available at runtime via `com.helger.totp.CTotpVersion.BUILD_VERSION` (and `BUILD_TIMESTAMP`), read from `ph-totp/src/main/resources/ph-totp-version.properties`, which Maven fills with `${project.version}` and `${maven.build.timestamp}`; `ph-totp/pom.xml` filters `*.properties` resources only - do not add other `.properties` files there containing `${...}` that must stay literal.
+
 - `ph-totp` — TOTP secret/code/time/recovery logic and the `otpauth://` URI builder. **No image dependencies.**
 - `ph-totp-qrcode` — ZXing-based PNG QR code image generator + `data:` URI helper.
 
@@ -27,7 +29,8 @@ Maven coordinates: `com.helger:ph-totp` and `com.helger:ph-totp-qrcode`. Parent:
 
 Same pipeline as before, now split across two modules:
 
-1. `ISecretGenerator` / `DefaultSecretGenerator` — Base32 secret from `SecureRandom`. Length is in characters; bytes = `length * 5 / 8`. Multiple of 8 recommended to avoid Base32 padding.
+1. `ISecretGenerator` / `DefaultSecretGenerator` — Base32 secret from `SecureRandom`. Length is in characters (at least 2); bytes = `length * 5 / 8`. Multiple of 8 recommended to avoid Base32 padding.
+   - All Base32 encoding and decoding goes through `SecretBase32Helper` (backed by ph-base `Base32Codec`). Its output is byte for byte identical to the Commons Codec encoder used before 2.2.0, and `SecretBase32HelperTest` / `DefaultSecretGeneratorTest` verify this against `commons-codec` (test scope only) - keep that, so that stored secrets stay decodable. Decoding removes whitespace, upper-cases and then rejects anything outside the Base32 alphabet (Commons Codec silently dropped such characters).
 2. `QrData` + `QrData.Builder` (in `ph-totp`, **no image deps**) — builds `otpauth://totp/...` URI per Google Authenticator Key URI Format. `QrDataFactory` produces preconfigured builders.
 3. `IQrCodeImageGenerator` / `ZxingPngQrCodeImageGenerator` (in `ph-totp-qrcode`) — encodes the URI as a PNG via ZXing. `DataUriEncoder.getDataUriForImage` produces an RFC 2397 `data:` URI for HTML embedding.
 4. `ICodeGenerator` / `DefaultCodeGenerator` — HMAC-based code generation. Algorithm (`EHashingAlgorithm.SHA1/256/512`) and digit count must match what was encoded in the QR URI, otherwise verification silently fails.
@@ -56,7 +59,8 @@ Standard ph- conventions — matches sibling repos (`ph-css`, `ph-asic`, etc.):
 
 ## Dependencies (managed in parent pom)
 
-- `commons-codec` 1.18.0 — Base32 encoding
+- `com.helger.commons:ph-base` (via `ph-commons-bom`, property `ph-commons.version`) — Base32 (`Base32Codec`), `ValueEnforcer`, annotations
+- `commons-codec` — **test scope only**, to verify Base32 compatibility with versions before 2.2.0
 - `commons-net` 3.11.1 — **optional**, only for `NtpTimeProvider`
 - `com.google.zxing:core` + `:javase` 3.5.3 — QR rendering (qrcode module only)
 - `org.jspecify:jspecify` 1.0.0 — null annotations
@@ -65,6 +69,6 @@ Standard ph- conventions — matches sibling repos (`ph-css`, `ph-asic`, etc.):
 
 ## Conventions when extending
 
-- **Do not add `ph-commons` as a dependency.** This library is intentionally tiny — `ValueEnforcer`/`ToStringGenerator` would inflate the dep tree. Stdlib only.
+- Since 2.2.0 `ph-base` is a dependency: use `ValueEnforcer` for argument checks (note: `notNull` throws `NullPointerException`). Do not add further ph-commons modules without need - the library should stay small.
 - New image formats (e.g. SVG): add a sibling `*QrCodeImageGenerator` in `ph-totp-qrcode` implementing `IQrCodeImageGenerator`. Keep the URI builder (`QrData`) in `ph-totp` — it has no image dependency.
 - Anything depending on `commons-net` must declare it `<optional>true</optional>`.

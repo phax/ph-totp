@@ -21,12 +21,13 @@ package com.helger.totp.code;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-import org.apache.commons.codec.binary.Base32;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 
+import com.helger.base.enforce.ValueEnforcer;
 import com.helger.totp.CTotp;
 import com.helger.totp.exception.CodeGenerationException;
+import com.helger.totp.secret.SecretBase32Helper;
 
 /**
  * Default HOTP-style code generator producing zero-padded numeric codes.
@@ -51,10 +52,8 @@ public class DefaultCodeGenerator implements ICodeGenerator
 
   public DefaultCodeGenerator (@NonNull final EHashingAlgorithm eAlgorithm, final int nDigits)
   {
-    if (eAlgorithm == null)
-      throw new IllegalArgumentException ("HashingAlgorithm must not be null.");
-    if (nDigits < 1)
-      throw new IllegalArgumentException ("Number of digits must be higher than 0.");
+    ValueEnforcer.notNull (eAlgorithm, "HashingAlgorithm");
+    ValueEnforcer.isGT0 (nDigits, "Digits");
 
     m_eAlgorithm = eAlgorithm;
     m_nDigits = nDigits;
@@ -79,7 +78,7 @@ public class DefaultCodeGenerator implements ICodeGenerator
     for (int i = 8; i-- > 0; nValue >>>= 8)
       aData[i] = (byte) nValue;
 
-    final byte [] aDecodedKey = new Base32 ().decode (sKey);
+    final byte [] aDecodedKey = SecretBase32Helper.getDecoded (sKey);
     final SecretKeySpec aSignKey = new SecretKeySpec (aDecodedKey, m_eAlgorithm.getHmacAlgorithm ());
     final Mac aMac = Mac.getInstance (m_eAlgorithm.getHmacAlgorithm ());
     aMac.init (aSignKey);

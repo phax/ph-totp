@@ -18,11 +18,13 @@
  */
 package com.helger.totp.qr;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
 import com.helger.totp.code.EHashingAlgorithm;
+import com.helger.totp.secret.SecretBase32Helper;
 
 /**
  * Test class for {@link QrData}.
@@ -42,7 +44,7 @@ public final class QrDataTest
                                               .period (30)
                                               .build ();
 
-    assertEquals ("otpauth://totp/example%40example.com?secret=the-secret-here&issuer=AppName%20AppCorp&algorithm=SHA256&digits=6&period=30",
+    assertEquals ("otpauth://totp/example%40example.com?secret=THE-SECRET-HERE&issuer=AppName%20AppCorp&algorithm=SHA256&digits=6&period=30",
                   aData.getUri ());
   }
 
@@ -59,5 +61,15 @@ public final class QrDataTest
 
     assertEquals ("otpauth://totp/?secret=&issuer=AppName%20AppCorp&algorithm=SHA256&digits=6&period=30",
                   aData.getUri ());
+  }
+
+  @Test
+  public void testSecretInUriIsDecodable ()
+  {
+    final QrData aData = new QrData.Builder ().label ("a@b.c").secret ("mzxw 6ytb oi======").issuer ("X").build ();
+    final String sUri = aData.getUri ();
+    assertEquals ("otpauth://totp/a%40b.c?secret=MZXW6YTBOI&issuer=X&algorithm=SHA1&digits=6&period=30", sUri);
+    // The URI secret decodes to the same key as the original secret
+    assertArrayEquals (SecretBase32Helper.getDecoded ("MZXW6YTBOI======"), SecretBase32Helper.getDecoded ("MZXW6YTBOI"));
   }
 }

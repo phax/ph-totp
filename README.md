@@ -18,7 +18,7 @@ v1.7.1 (MIT). See [`NOTICE.txt`](NOTICE.txt) for upstream attribution.
 
 | Module | Description | Compile-scope deps |
 | ------ | ----------- | ------------------ |
-| `ph-totp` | Secret/code/time/recovery logic and the `otpauth://` URI builder (`QrData`). No image dependencies. | `commons-codec`, `commons-net` (optional, only for `NtpTimeProvider`) |
+| `ph-totp` | Secret/code/time/recovery logic and the `otpauth://` URI builder (`QrData`). No image dependencies. | `ph-base`, `commons-net` (optional, only for `NtpTimeProvider`) |
 | `ph-totp-qrcode` | ZXing-based PNG QR code image generator and `data:` URI helper. | `ph-totp`, `zxing-core`, `zxing-javase` |
 
 ## Maven coordinates
@@ -154,6 +154,16 @@ codebase by Sam Stevens was MIT-licensed; that attribution is preserved in
 
 
 # News and Noteworthy
+
+v2.2.0 - work in progress
+* Added the new class `CTotpVersion` in `ph-totp` with the constants `BUILD_VERSION` and `BUILD_TIMESTAMP`, read from the build-time generated `ph-totp-version.properties`
+* **Replaced the `commons-codec` dependency with `ph-base`** (ph-commons 12.9.1). Base32 encoding and decoding now goes through the new class `SecretBase32Helper`.
+  Generated secrets are byte for byte identical to before, and all secrets created by previous versions decode to the same key
+* **Base32 decoding of secrets is now strict**: whitespace is removed and lower case is accepted, but any other character outside the Base32 alphabet (e.g. `0`, `1`, `-`, `!`) now fails with a `CodeGenerationException` (and so is never a valid code).
+  Before, such characters were silently dropped, which resulted in a different key
+* `QrData.getUri ()` now writes the secret in upper case, without whitespace and without `=` padding, as recommended by the Key URI Format
+* `DefaultSecretGenerator (int)` now requires at least 2 characters - fewer would create an empty secret
+* Argument checks use `ValueEnforcer`: a `null` `EHashingAlgorithm` in `DefaultCodeGenerator` now throws a `NullPointerException` instead of an `IllegalArgumentException`
 
 v2.1.2 - 2026-11-13
 * Added the new submodule `ph-totp-bom` - a Maven Bill of Materials (BOM) that manages the versions of `ph-totp` and `ph-totp-qrcode`

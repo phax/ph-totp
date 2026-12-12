@@ -18,13 +18,12 @@
  */
 package com.helger.totp.secret;
 
-import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 
-import org.apache.commons.codec.binary.Base32;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 
+import com.helger.base.enforce.ValueEnforcer;
 import com.helger.totp.CTotp;
 
 /**
@@ -35,8 +34,6 @@ import com.helger.totp.CTotp;
 @NullMarked
 public class DefaultSecretGenerator implements ISecretGenerator
 {
-  private static final Base32 ENCODER = new Base32 ();
-
   private final SecureRandom m_aRandom = new SecureRandom ();
   private final int m_nNumCharacters;
 
@@ -48,10 +45,12 @@ public class DefaultSecretGenerator implements ISecretGenerator
   /**
    * @param nNumCharacters
    *        The number of Base32 characters the secret should consist of. Must be a multiple of 8 to
-   *        avoid Base32 padding.
+   *        avoid Base32 padding. Must be at least 2, so that the secret contains at least one
+   *        byte.
    */
   public DefaultSecretGenerator (final int nNumCharacters)
   {
+    ValueEnforcer.isTrue (nNumCharacters >= 2, () -> "NumCharacters must be at least 2 but is " + nNumCharacters);
     m_nNumCharacters = nNumCharacters;
   }
 
@@ -66,6 +65,6 @@ public class DefaultSecretGenerator implements ISecretGenerator
     // 5 bits per Base32 character
     final byte [] aBytes = new byte [(m_nNumCharacters * 5) / 8];
     m_aRandom.nextBytes (aBytes);
-    return new String (ENCODER.encode (aBytes), StandardCharsets.US_ASCII);
+    return SecretBase32Helper.getEncoded (aBytes);
   }
 }
