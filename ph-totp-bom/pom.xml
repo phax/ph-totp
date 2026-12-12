@@ -28,7 +28,7 @@
     <relativePath />
   </parent>
   <artifactId>ph-totp-bom</artifactId>
-  <version>2.1.3-SNAPSHOT</version>
+  <version>2.2.0-SNAPSHOT</version>
   <packaging>pom</packaging>
   <name>ph-totp-bom</name>
   <description>Bill of Materials for all ph-totp artifacts</description>
