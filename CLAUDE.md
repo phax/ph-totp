@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `ph-totp` — a Java 17+ TOTP library (RFC 6238) split into two modules:
 
-The library version is available at runtime via `com.helger.totp.CTotpVersion.BUILD_VERSION` (and `BUILD_TIMESTAMP`), read from `ph-totp/src/main/resources/ph-totp-version.properties`, which Maven fills with `${project.version}` and `${maven.build.timestamp}`; `ph-totp/pom.xml` filters `*.properties` resources only - do not add other `.properties` files there containing `${...}` that must stay literal.
+The library version is available at runtime via `com.helger.totp.CTotpVersion.BUILD_VERSION` (and `BUILD_TIMESTAMP`), read via ph-commons `BuildVersionInfo.readFromClassPath` from `ph-totp/src/main/resources/ph-totp-version.properties`, which Maven fills with `${project.version}` and `${maven.build.timestamp}`; `ph-totp/pom.xml` filters `*.properties` resources only - do not add other `.properties` files there containing `${...}` that must stay literal.
 
 - `ph-totp` — TOTP secret/code/time/recovery logic and the `otpauth://` URI builder. **No image dependencies.**
 - `ph-totp-qrcode` — ZXing-based PNG QR code image generator + `data:` URI helper.

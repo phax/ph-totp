@@ -156,8 +156,9 @@ codebase by Sam Stevens was MIT-licensed; that attribution is preserved in
 # News and Noteworthy
 
 v2.2.0 - work in progress
+* Requires at least ph-commons 12.9.2
 * Added the new class `CTotpVersion` in `ph-totp` with the constants `BUILD_VERSION` and `BUILD_TIMESTAMP`, read from the build-time generated `ph-totp-version.properties`
-* **Replaced the `commons-codec` dependency with `ph-base`** (ph-commons 12.9.1). Base32 encoding and decoding now goes through the new class `SecretBase32Helper`.
+* **Replaced the `commons-codec` dependency with `ph-base`** (ph-commons 12.9.2). Base32 encoding and decoding now goes through the new class `SecretBase32Helper`.
   Generated secrets are byte for byte identical to before, and all secrets created by previous versions decode to the same key
 * **Base32 decoding of secrets is now strict**: whitespace is removed and lower case is accepted, but any other character outside the Base32 alphabet (e.g. `0`, `1`, `-`, `!`) now fails with a `CodeGenerationException` (and so is never a valid code).
   Before, such characters were silently dropped, which resulted in a different key
